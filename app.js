@@ -1,11 +1,27 @@
 // Replace this with your deployed Apps Script Web App URL
-const API_BASE_URL = 'https://script.google.com/macros/s/AKfycbxdtfaMPSt6H4IQJ-_ZSP8v0tizmTdO0JXiNcNZzeEk7uMpsgNreqeEttqJZBUALIeUMg/exec';
+const API_BASE_URL = 'https://script.google.com/macros/s/AKfycbwOqby72xFOPnKdcQppGqzxajKt6ue3kgguo08i99c_uba5N8GciDsKuBrVjPSjYfCEDg/exec';
 
 let state = { token: null, role: null };
 
 async function apiPost(body){
-  const res = await fetch(API_BASE_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
-  return res.json();
+  try {
+    const res = await fetch(API_BASE_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    const text = await res.text();
+    if(!res.ok) {
+      const msg = `HTTP ${res.status}: ${res.statusText}`;
+      console.error('API error', msg, text);
+      return {ok:false, error: msg + ' ' + text};
+    }
+    try {
+      return JSON.parse(text);
+    } catch(err) {
+      console.error('Invalid JSON response', text, err);
+      return {ok:false, error: 'Invalid response from API'};
+    }
+  } catch(err) {
+    console.error('Network/API request failed', err);
+    return {ok:false, error: err.message || 'Network error'};
+  }
 }
 
 const btnLogout = document.getElementById('btnLogout');
