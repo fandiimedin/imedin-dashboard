@@ -1,5 +1,5 @@
 // Replace this with your deployed Apps Script Web App URL
-const API_BASE_URL = 'REPLACE_WITH_YOUR_APPS_SCRIPT_URL';
+const API_BASE_URL = 'https://script.google.com/macros/s/AKfycbxdtfaMPSt6H4IQJ-_ZSP8v0tizmTdO0JXiNcNZzeEk7uMpsgNreqeEttqJZBUALIeUMg/exec';
 
 let state = { token: null, role: null };
 
