@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>IMEDIN After-Sales Dashboard</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="site-header">
+      <div>
+        <h1>IMEDIN Dashboard</h1>
+        <p class="subtitle">Monitoring unit terjual, instalasi, garansi, dan servis after-sales</p>
+      </div>
+      <div class="header-actions">
+        <div id="userInfo" class="user-badge"></div>
+        <button id="btnLogout" type="button" class="btn btn-outline hidden">Logout</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="loginSection" class="page-card centered-card">
+        <div class="card-header">
+          <h2>Login</h2>
+          <p>Masuk untuk mengelola dashboard, memantau unit, dan melihat data servis.</p>
+        </div>
+        <form id="loginForm" class="form-grid">
+          <input id="email" type="email" placeholder="Email" required />
+          <input id="pin" placeholder="PIN" type="password" required />
+          <button type="submit" class="btn btn-primary">Login</button>
+        </form>
+      </section>
+
+      <section id="dashboard" class="dashboard-section hidden">
+        <div class="panels">
+          <div class="panel"><strong id="totalUnits">0</strong><span>Total Units</span></div>
+          <div class="panel"><strong id="perProvince">-</strong><span>Per Province</span></div>
+          <div class="panel"><strong id="perCategory">-</strong><span>Per Category</span></div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="main-column">
+            <section class="card map-card">
+              <div class="card-header">
+                <h2>Location Map</h2>
+              </div>
+              <div id="map"></div>
+            </section>
+
+            <section id="unitList" class="card list-card">
+              <div class="card-header"><h3>Daftar Unit</h3></div>
+              <div id="unitListContent"></div>
+            </section>
+          </div>
+
+          <aside class="side-column">
+            <section class="card control-card">
+              <div class="card-header"><h3>Actions</h3></div>
+              <div class="form-grid">
+                <input id="searchInput" placeholder="Search serial or id" />
+                <button id="btnSearch" type="button" class="btn btn-secondary">Search</button>
+                <div class="action-grid">
+                  <button id="btnScanQR" type="button" class="btn btn-outline">Scan QR</button>
+                  <button id="btnCreateUnit" type="button" class="btn btn-secondary">Create Unit</button>
+                  <button id="btnExportXLSX" type="button" class="btn btn-secondary">Export XLSX</button>
+                  <button id="btnExportCSV" type="button" class="btn btn-secondary">Export CSV</button>
+                </div>
+                <label class="file-upload">
+                  <input type="file" id="importFile" accept=".csv,.xlsx" />
+                  Pilih file CSV/XLSX
+                </label>
+                <button id="btnImportFile" type="button" class="btn btn-primary">Upload</button>
+              </div>
+            </section>
+
+            <section id="createUnitForm" class="card hidden">
+              <div class="card-header"><h3>Create Unit</h3></div>
+              <div class="form-grid">
+                <input id="cu_serial_number" placeholder="Serial Number" />
+                <input id="cu_model" placeholder="Model" />
+                <input id="cu_category" placeholder="Category" />
+                <input id="cu_customer_name" placeholder="Customer" />
+                <input id="cu_province" placeholder="Province" />
+                <input id="cu_latitude" placeholder="Latitude" />
+                <input id="cu_longitude" placeholder="Longitude" />
+                <button id="btnSubmitCreate" class="btn btn-primary">Submit</button>
+              </div>
+            </section>
+
+            <section id="serviceHistory" class="card list-card">
+              <div class="card-header"><h3>Riwayat Servis</h3></div>
+              <div id="selectedUnitInfo" class="unit-header">Pilih unit untuk melihat detail dan servis.</div>
+              <div id="serviceHistoryContent"></div>
+            </section>
+
+            <section id="serviceForm" class="card hidden">
+              <div class="card-header"><h3>Tambah Servis</h3></div>
+              <div class="form-grid">
+                <input id="sv_service_date" type="date" placeholder="Tanggal Servis" />
+                <input id="sv_technician_email" type="email" placeholder="Email Teknisi" />
+                <input id="sv_work_done" placeholder="Work Done" />
+                <input id="sv_parts_replaced" placeholder="Parts Replaced" />
+                <input id="sv_next_due_date" type="date" placeholder="Next Due Date" />
+                <input id="sv_notes" placeholder="Notes" />
+                <button id="btnSubmitService" type="button" class="btn btn-primary">Submit Service</button>
+              </div>
+            </section>
+
+            <section id="adminPanel" class="card admin-card hidden">
+              <div class="card-header"><h3>Admin Panel</h3></div>
+              <div class="form-grid">
+                <button id="btnListUsers" class="btn btn-secondary">Refresh Users</button>
+              </div>
+              <div id="usersList" class="item-list"></div>
+              <div class="card-header"><h4>Buat User</h4></div>
+              <div class="form-grid user-form">
+                <input id="nu_email" placeholder="Email" />
+                <input id="nu_name" placeholder="Name" />
+                <input id="nu_role" placeholder="Role (Admin/Teknisi/Viewer)" />
+                <input id="nu_pin" placeholder="PIN" />
+                <button id="btnCreateUser" type="button" class="btn btn-primary">Create</button>
+              </div>
+              <div class="card-header"><h4>Alerts</h4></div>
+              <div class="form-grid">
+                <button id="btnRunAlertsNow" class="btn btn-secondary">Run Alerts Now</button>
+                <button id="btnCreateAlertTrigger" class="btn btn-secondary">Daily Alert Trigger</button>
+              </div>
+              <div id="alertsResult" class="item-list"></div>
+            </section>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="qrModal" class="modal" style="display:none">
+    <div class="modal-content">
+      <h3>Scan QR / Barcode</h3>
+      <div id="qr-reader" style="width:100%"></div>
+      <button id="closeQr">Close</button>
+      <div id="scanResult"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/minified/html5-qrcode.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <div id="toast" class="notice-toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
