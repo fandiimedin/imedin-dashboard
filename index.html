@@ -1,153 +1,542 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>IMEDIN After-Sales Dashboard</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="styles.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMEDIN Dashboard - After Sales Service</title>
+    
+    <!-- CSS Libraries -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Bootstrap-Multiselect/2.5.2/css/bootstrap-multiselect.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
-  <div id="app">
-    <header class="site-header">
-      <div>
-        <h1>IMEDIN Dashboard</h1>
-        <p class="subtitle">Monitoring unit terjual, instalasi, garansi, dan servis after-sales</p>
-      </div>
-      <div class="header-actions">
-        <div id="userInfo" class="user-badge"></div>
-        <button id="btnLogout" type="button" class="btn btn-outline hidden">Logout</button>
-      </div>
-    </header>
-
-    <main>
-      <section id="loginSection" class="page-card centered-card">
-        <div class="card-header">
-          <h2>Login</h2>
-          <p>Masuk untuk mengelola dashboard, memantau unit, dan melihat data servis.</p>
-        </div>
-        <form id="loginForm" class="form-grid">
-          <input id="email" type="email" placeholder="Email" required />
-          <input id="pin" placeholder="PIN" type="password" required />
-          <button type="submit" class="btn btn-primary">Login</button>
-        </form>
-      </section>
-
-      <section id="dashboard" class="dashboard-section hidden">
-        <div class="panels">
-          <div class="panel"><strong id="totalUnits">0</strong><span>Total Units</span></div>
-          <div class="panel"><strong id="perProvince">-</strong><span>Per Province</span></div>
-          <div class="panel"><strong id="perCategory">-</strong><span>Per Category</span></div>
-        </div>
-
-        <div class="dashboard-grid">
-          <div class="main-column">
-            <section class="card map-card">
-              <div class="card-header">
-                <h2>Location Map</h2>
-              </div>
-              <div id="map"></div>
-            </section>
-
-            <section id="unitList" class="card list-card">
-              <div class="card-header"><h3>Daftar Unit</h3></div>
-              <div id="unitListContent"></div>
-            </section>
-          </div>
-
-          <aside class="side-column">
-            <section class="card control-card">
-              <div class="card-header"><h3>Actions</h3></div>
-              <div class="form-grid">
-                <input id="searchInput" placeholder="Search serial or id" />
-                <button id="btnSearch" type="button" class="btn btn-secondary">Search</button>
-                <div class="action-grid">
-                  <button id="btnScanQR" type="button" class="btn btn-outline">Scan QR</button>
-                  <button id="btnCreateUnit" type="button" class="btn btn-secondary">Create Unit</button>
-                  <button id="btnExportXLSX" type="button" class="btn btn-secondary">Export XLSX</button>
-                  <button id="btnExportCSV" type="button" class="btn btn-secondary">Export CSV</button>
-                </div>
-                <label class="file-upload">
-                  <input type="file" id="importFile" accept=".csv,.xlsx" />
-                  Pilih file CSV/XLSX
-                </label>
-                <button id="btnImportFile" type="button" class="btn btn-primary">Upload</button>
-              </div>
-            </section>
-
-            <section id="createUnitForm" class="card hidden">
-              <div class="card-header"><h3>Create Unit</h3></div>
-              <div class="form-grid">
-                <input id="cu_serial_number" placeholder="Serial Number" />
-                <input id="cu_model" placeholder="Model" />
-                <input id="cu_category" placeholder="Category" />
-                <input id="cu_customer_name" placeholder="Customer" />
-                <input id="cu_province" placeholder="Province" />
-                <input id="cu_latitude" placeholder="Latitude" />
-                <input id="cu_longitude" placeholder="Longitude" />
-                <button id="btnSubmitCreate" class="btn btn-primary">Submit</button>
-              </div>
-            </section>
-
-            <section id="serviceHistory" class="card list-card">
-              <div class="card-header"><h3>Riwayat Servis</h3></div>
-              <div id="selectedUnitInfo" class="unit-header">Pilih unit untuk melihat detail dan servis.</div>
-              <div id="serviceHistoryContent"></div>
-            </section>
-
-            <section id="serviceForm" class="card hidden">
-              <div class="card-header"><h3>Tambah Servis</h3></div>
-              <div class="form-grid">
-                <input id="sv_service_date" type="date" placeholder="Tanggal Servis" />
-                <input id="sv_technician_email" type="email" placeholder="Email Teknisi" />
-                <input id="sv_work_done" placeholder="Work Done" />
-                <input id="sv_parts_replaced" placeholder="Parts Replaced" />
-                <input id="sv_next_due_date" type="date" placeholder="Next Due Date" />
-                <input id="sv_notes" placeholder="Notes" />
-                <button id="btnSubmitService" type="button" class="btn btn-primary">Submit Service</button>
-              </div>
-            </section>
-
-            <section id="adminPanel" class="card admin-card hidden">
-              <div class="card-header"><h3>Admin Panel</h3></div>
-              <div class="form-grid">
-                <button id="btnListUsers" class="btn btn-secondary">Refresh Users</button>
-              </div>
-              <div id="usersList" class="item-list"></div>
-              <div class="card-header"><h4>Buat User</h4></div>
-              <div class="form-grid user-form">
-                <input id="nu_email" placeholder="Email" />
-                <input id="nu_name" placeholder="Name" />
-                <input id="nu_role" placeholder="Role (Admin/Teknisi/Viewer)" />
-                <input id="nu_pin" placeholder="PIN" />
-                <button id="btnCreateUser" type="button" class="btn btn-primary">Create</button>
-              </div>
-              <div class="card-header"><h4>Alerts</h4></div>
-              <div class="form-grid">
-                <button id="btnRunAlertsNow" class="btn btn-secondary">Run Alerts Now</button>
-                <button id="btnCreateAlertTrigger" class="btn btn-secondary">Daily Alert Trigger</button>
-              </div>
-              <div id="alertsResult" class="item-list"></div>
-            </section>
-          </aside>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <div id="qrModal" class="modal" style="display:none">
-    <div class="modal-content">
-      <h3>Scan QR / Barcode</h3>
-      <div id="qr-reader" style="width:100%"></div>
-      <button id="closeQr">Close</button>
-      <div id="scanResult"></div>
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="loading-spinner hidden">
+        <div class="spinner"></div>
+        <p>Memuat data...</p>
     </div>
-  </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/minified/html5-qrcode.min.js"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
-  <div id="toast" class="notice-toast"></div>
-  <script src="app.js"></script>
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal active">
+        <div class="modal-content login-card">
+            <div class="login-header">
+                <img src="assets/imedin-logo.png" alt="IMEDIN" class="logo">
+                <h1>IMEDIN Dashboard</h1>
+                <p>After Sales Service Monitoring</p>
+            </div>
+            
+            <form id="login-form" class="login-form">
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" required placeholder="nama@imedin.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="pin">PIN (4 digit):</label>
+                    <input type="password" id="pin" maxlength="4" required placeholder="••••">
+                </div>
+                
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="remember-me">
+                    <label for="remember-me">Ingat saya</label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">Login</button>
+                <div id="login-error" class="error-message"></div>
+            </form>
+            
+            <div class="login-footer">
+                <p>© 2024 IMEDIN. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Container -->
+    <div id="dashboard-container" class="dashboard hidden">
+        <!-- Header/Navbar -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <button class="btn-menu" id="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <img src="assets/imedin-logo.png" alt="IMEDIN" class="navbar-logo">
+                <h1>IMEDIN Dashboard</h1>
+            </div>
+            
+            <div class="navbar-actions">
+                <div class="search-bar">
+                    <input type="text" id="quick-search" placeholder="Cari unit...">
+                    <i class="fas fa-search"></i>
+                </div>
+                
+                <div class="user-menu">
+                    <button class="btn-notification" id="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge" id="notification-badge">0</span>
+                    </button>
+                    
+                    <div class="dropdown-menu notification-menu hidden" id="notification-menu">
+                        <div class="notification-list" id="notification-list">
+                            <p class="empty-state">Tidak ada notifikasi</p>
+                        </div>
+                    </div>
+                    
+                    <div class="user-profile">
+                        <img src="" alt="Profile" class="profile-pic" id="profile-pic">
+                        <button class="btn-user-menu" id="user-menu-btn">
+                            <span id="user-name">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="dropdown-menu user-dropdown hidden" id="user-dropdown">
+                        <a href="#" class="dropdown-item" id="profile-link">
+                            <i class="fas fa-user"></i> Profil
+                        </a>
+                        <a href="#" class="dropdown-item" id="settings-link">
+                            <i class="fas fa-cog"></i> Pengaturan
+                        </a>
+                        <hr>
+                        <a href="#" class="dropdown-item" id="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <ul class="sidebar-menu">
+                <li class="menu-item active">
+                    <a href="#" data-page="dashboard" class="menu-link">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" data-page="units" class="menu-link">
+                        <i class="fas fa-box"></i>
+                        <span>Daftar Unit</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" data-page="map" class="menu-link">
+                        <i class="fas fa-map-location-dot"></i>
+                        <span>Peta Lokasi</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" data-page="scanner" class="menu-link">
+                        <i class="fas fa-qrcode"></i>
+                        <span>Scan QR</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" data-page="maintenance" class="menu-link">
+                        <i class="fas fa-wrench"></i>
+                        <span>Riwayat Servis</span>
+                    </a>
+                </li>
+                
+                <!-- Admin Only Menu Items -->
+                <li class="menu-divider admin-only hidden"></li>
+                <li class="menu-item admin-only hidden">
+                    <a href="#" data-page="manage-units" class="menu-link">
+                        <i class="fas fa-edit"></i>
+                        <span>Kelola Unit</span>
+                    </a>
+                </li>
+                <li class="menu-item admin-only hidden">
+                    <a href="#" data-page="import-export" class="menu-link">
+                        <i class="fas fa-file-import"></i>
+                        <span>Import/Export</span>
+                    </a>
+                </li>
+                <li class="menu-item admin-only hidden">
+                    <a href="#" data-page="manage-users" class="menu-link">
+                        <i class="fas fa-users"></i>
+                        <span>Kelola Pengguna</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div id="page-dashboard" class="page active">
+                <!-- Statistics Cards -->
+                <section class="stats-section">
+                    <h2 class="section-title">Ringkasan</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                <i class="fas fa-boxes"></i>
+                            </div>
+                            <div class="stat-content">
+                                <p class="stat-label">Total Unit</p>
+                                <h3 class="stat-value" id="total-units">0</h3>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <p class="stat-label">Unit Aktif</p>
+                                <h3 class="stat-value" id="active-units">0</h3>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <p class="stat-label">Garansi Habis</p>
+                                <h3 class="stat-value" id="warranty-expired">0</h3>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-content">
+                                <p class="stat-label">Maintenance Overdue</p>
+                                <h3 class="stat-value" id="maintenance-overdue">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Charts Section -->
+                <section class="charts-section">
+                    <div class="chart-row">
+                        <div class="chart-card">
+                            <h3>Unit per Kategori</h3>
+                            <canvas id="category-chart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Unit per Provinsi</h3>
+                            <canvas id="province-chart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-row">
+                        <div class="chart-card full-width">
+                            <h3>Tren Unit (6 Bulan Terakhir)</h3>
+                            <canvas id="trend-chart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Alerts Section -->
+                <section class="alerts-section">
+                    <h2 class="section-title">Peringatan Penting</h2>
+                    <div class="alerts-container" id="alerts-container">
+                        <p class="empty-state">Tidak ada peringatan</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Units List Page -->
+            <div id="page-units" class="page">
+                <div class="page-header">
+                    <h2>Daftar Unit</h2>
+                    <button class="btn btn-primary" id="add-unit-btn" style="display:none;">
+                        <i class="fas fa-plus"></i> Tambah Unit
+                    </button>
+                </div>
+
+                <div class="filters-section">
+                    <div class="filter-group">
+                        <input type="text" id="search-unit" placeholder="Cari serial number, lokasi..." class="filter-input">
+                    </div>
+                    <div class="filter-group">
+                        <select id="filter-category" class="filter-select">
+                            <option value="">Semua Kategori</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <select id="filter-province" class="filter-select">
+                            <option value="">Semua Provinsi</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <select id="filter-status" class="filter-select">
+                            <option value="">Semua Status</option>
+                            <option value="aktif">Aktif</option>
+                            <option value="maintenance">Maintenance</option>
+                            <option value="warranty_expired">Garansi Habis</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" id="export-units-btn">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <table class="units-table">
+                        <thead>
+                            <tr>
+                                <th>Serial Number</th>
+                                <th>Kategori</th>
+                                <th>Lokasi</th>
+                                <th>Provinsi</th>
+                                <th>Status</th>
+                                <th>Tanggal Install</th>
+                                <th>Garansi Habis</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="units-table-body">
+                            <tr class="empty-row">
+                                <td colspan="8" class="empty-state">Tidak ada data</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" id="units-pagination"></div>
+            </div>
+
+            <!-- Map Page -->
+            <div id="page-map" class="page">
+                <div class="page-header">
+                    <h2>Peta Lokasi Instalasi</h2>
+                </div>
+                <div id="map" class="map-container"></div>
+                <div class="map-legend">
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #00a65a;"></span> Aktif
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #ff6b6b;"></span> Garansi Habis
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #ffc107;"></span> Maintenance Overdue
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR Scanner Page -->
+            <div id="page-scanner" class="page">
+                <div class="page-header">
+                    <h2>Scan QR Code Serial Number</h2>
+                </div>
+                
+                <div class="scanner-section">
+                    <div class="scanner-container">
+                        <video id="video-scanner" autoplay playsinline></video>
+                        <div class="scanner-overlay"></div>
+                    </div>
+                    <p id="scanner-status" class="scanner-status">Arahkan kamera ke QR Code</p>
+                </div>
+
+                <div class="manual-input-section">
+                    <h3>atau Input Manual</h3>
+                    <form id="manual-scan-form">
+                        <input type="text" id="manual-serial" placeholder="Masukkan Serial Number" required>
+                        <button type="submit" class="btn btn-primary">Cari</button>
+                    </form>
+                </div>
+
+                <div id="scanner-result" class="result-container hidden"></div>
+            </div>
+
+            <!-- Maintenance History Page -->
+            <div id="page-maintenance" class="page">
+                <div class="page-header">
+                    <h2>Riwayat Servis</h2>
+                </div>
+
+                <div class="filters-section">
+                    <div class="filter-group">
+                        <input type="text" id="search-maintenance" placeholder="Cari serial number..." class="filter-input">
+                    </div>
+                    <div class="filter-group">
+                        <input type="date" id="date-from" class="filter-input">
+                    </div>
+                    <div class="filter-group">
+                        <input type="date" id="date-to" class="filter-input">
+                    </div>
+                    <div class="filter-group">
+                        <select id="filter-service-type" class="filter-select">
+                            <option value="">Semua Jenis Servis</option>
+                            <option value="maintenance">Maintenance</option>
+                            <option value="repair">Perbaikan</option>
+                            <option value="replacement">Penggantian</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="timeline-container" id="timeline-container"></div>
+            </div>
+
+            <!-- Manage Units Page (Admin Only) -->
+            <div id="page-manage-units" class="page">
+                <div class="page-header">
+                    <h2>Kelola Unit</h2>
+                    <button class="btn btn-primary" id="new-unit-btn">
+                        <i class="fas fa-plus"></i> Unit Baru
+                    </button>
+                </div>
+
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Serial Number</th>
+                                <th>Kategori</th>
+                                <th>Lokasi</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-units-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Import/Export Page (Admin Only) -->
+            <div id="page-import-export" class="page">
+                <div class="page-header">
+                    <h2>Import / Export Data</h2>
+                </div>
+
+                <div class="import-export-section">
+                    <div class="card">
+                        <h3><i class="fas fa-file-import"></i> Import Data</h3>
+                        <form id="import-form">
+                            <div class="file-input-wrapper">
+                                <input type="file" id="import-file" accept=".xlsx,.csv" required>
+                                <label for="import-file" class="file-label">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Pilih File Excel atau CSV</span>
+                                </label>
+                            </div>
+                            <div class="import-options">
+                                <label class="checkbox">
+                                    <input type="checkbox" id="replace-data">
+                                    Ganti semua data yang ada
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Import</button>
+                            <div id="import-status" class="status-message"></div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-file-export"></i> Export Data</h3>
+                        <div class="export-options">
+                            <button class="btn btn-secondary" id="export-xlsx-btn">
+                                <i class="fas fa-file-excel"></i> Export XLSX
+                            </button>
+                            <button class="btn btn-secondary" id="export-csv-btn">
+                                <i class="fas fa-file-csv"></i> Export CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Unit Detail Modal -->
+    <div id="unit-detail-modal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2>Detail Unit</h2>
+                <button class="btn-close" onclick="closeModal('unit-detail-modal')">&times;</button>
+            </div>
+            <div class="modal-body" id="unit-detail-body"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('unit-detail-modal')">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Unit Modal -->
+    <div id="edit-unit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Unit</h2>
+                <button class="btn-close" onclick="closeModal('edit-unit-modal')">&times;</button>
+            </div>
+            <form id="edit-unit-form" class="modal-body">
+                <!-- Form fields will be populated dynamically -->
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('edit-unit-modal')">Batal</button>
+                <button type="submit" form="edit-unit-form" class="btn btn-primary">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Maintenance Modal -->
+    <div id="maintenance-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Tambah Riwayat Servis</h2>
+                <button class="btn-close" onclick="closeModal('maintenance-modal')">&times;</button>
+            </div>
+            <form id="maintenance-form" class="modal-body">
+                <!-- Form fields will be populated dynamically -->
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('maintenance-modal')">Batal</button>
+                <button type="submit" form="maintenance-form" class="btn btn-primary">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h2>Konfirmasi</h2>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('confirm-modal')">Batal</button>
+                <button class="btn btn-danger" id="confirm-btn">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/papaparse/5.4.1/papaparse.min.js"></script>
+    
+    <!-- Custom Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/units.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/scanner.js"></script>
+    <script src="js/maintenance.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>
